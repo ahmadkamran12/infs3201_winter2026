@@ -29,10 +29,19 @@ async function saveEmployees(list) {
     await writeJSON('employees.json', list)
 }
 
+/**
+ * Get system configuration values
+ * @returns {{maxDailyHours:number}}
+ */
+async function getConfig() {
+    return await readJSON('config.json')
+}
+
 module.exports = {
     getAllEmployees,
     getAllShifts,
     getAllAssignments,
     saveAssignments,
-    saveEmployees
+    saveEmployees,
+    getConfig
 }
