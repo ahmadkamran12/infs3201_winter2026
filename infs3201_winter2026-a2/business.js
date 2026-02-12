@@ -1,52 +1,91 @@
 const storage = require('./persistence')
 
+/**
+ * Find an employee by ID
+ * @param {string} empId
+ * @returns {{employeeId:string, name:string, phone:string}|undefined}
+ */
 async function findEmployee(empId) {
     let employees = await storage.getAllEmployees()
+
     for (let e of employees) {
-        if (e.employeeId === empId) return e
+        if (e.employeeId === empId) {
+            return e
+        }
     }
+
     return undefined
 }
 
+/**
+ * Find a shift by ID
+ * @param {string} shiftId
+ * @returns {{shiftId:string, date:string, startTime:string, endTime:string}|undefined}
+ */
 async function findShift(shiftId) {
     let shifts = await storage.getAllShifts()
+
     for (let s of shifts) {
-        if (s.shiftId === shiftId) return s
+        if (s.shiftId === shiftId) {
+            return s
+        }
     }
+
     return undefined
 }
 
+/**
+ * Find an assignment record
+ * @param {string} empId
+ * @param {string} shiftId
+ * @returns {{employeeId:string, shiftId:string}|undefined}
+ */
 async function findAssignment(empId, shiftId) {
     let assignments = await storage.getAllAssignments()
+
     for (let a of assignments) {
-        if (a.employeeId === empId && a.shiftId === shiftId) return a
+        if (a.employeeId === empId && a.shiftId === shiftId) {
+            return a
+        }
     }
+
     return undefined
 }
 
 /**
- * Convert HH:MM time string to decimal hours
- */
-function timeToHours(t) {
-    let parts = t.split(':')
-    let h = Number(parts[0])
-    let m = Number(parts[1])
-    return h + m / 60
-}
-
-/**
- * Compute duration between two times in hours
+ * Computes the duration of a shift in hours.
+ *
+ * This function was generated using an LLM.
+ * LLM Used: ChatGPT
+ * Prompt Used:
+ * "Write a JavaScript function computeShiftDuration(startTime, endTime)
+ * that takes two time strings in HH:MM format and returns the difference
+ * in hours as a decimal number."
+ *
+ * @param {string} startTime - Shift start time in HH:MM format
+ * @param {string} endTime - Shift end time in HH:MM format
+ * @returns {number} Duration of the shift in hours
  */
 function computeShiftDuration(startTime, endTime) {
-    return timeToHours(endTime) - timeToHours(startTime)
+    let startParts = startTime.split(':')
+    let endParts = endTime.split(':')
+
+    let startHours = Number(startParts[0]) + Number(startParts[1]) / 60
+    let endHours = Number(endParts[0]) + Number(endParts[1]) / 60
+
+    return endHours - startHours
 }
 
 /**
- * Calculate total hours employee already works on a given date
+ * Calculate total hours an employee is scheduled for on a specific date
+ * @param {string} empId
+ * @param {string} date
+ * @returns {number}
  */
 async function getTotalHoursForDate(empId, date) {
     let assignments = await storage.getAllAssignments()
     let shifts = await storage.getAllShifts()
+
     let total = 0
 
     for (let a of assignments) {
@@ -62,17 +101,30 @@ async function getTotalHoursForDate(empId, date) {
     return total
 }
 
+/**
+ * Assign a shift to an employee while enforcing business rules
+ * @param {string} empId
+ * @param {string} shiftId
+ * @returns {string}
+ */
 async function assignShift(empId, shiftId) {
-    let emp = await findEmployee(empId)
-    if (!emp) return "Employee does not exist"
+
+    let employee = await findEmployee(empId)
+    if (!employee) {
+        return "Employee does not exist"
+    }
 
     let shift = await findShift(shiftId)
-    if (!shift) return "Shift does not exist"
+    if (!shift) {
+        return "Shift does not exist"
+    }
 
     let existing = await findAssignment(empId, shiftId)
-    if (existing) return "Employee already assigned to shift"
+    if (existing) {
+        return "Employee already assigned to shift"
+    }
 
-    // 🔴 NEW SCHEDULE LIMITATION RULE
+    // 🔴 Schedule Limitation Rule
     let config = await storage.getConfig()
     let maxHours = config.maxDailyHours
 
@@ -84,7 +136,8 @@ async function assignShift(empId, shiftId) {
     }
 
     let assignments = await storage.getAllAssignments()
-    assignments.push({ employeeId: empId, shiftId })
+    assignments.push({ employeeId: empId, shiftId: shiftId })
+
     await storage.saveAssignments(assignments)
 
     return "Ok"
@@ -93,5 +146,6 @@ async function assignShift(empId, shiftId) {
 module.exports = {
     findEmployee,
     findShift,
-    assignShift
+    assignShift,
+    computeShiftDuration
 }
