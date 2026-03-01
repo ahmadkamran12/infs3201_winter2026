@@ -1,8 +1,3 @@
-/**
- * db.js
- * MongoDB persistence layer
- */
-
 const { MongoClient } = require("mongodb");
 
 
@@ -37,6 +32,7 @@ async function getEmployeeById(id) {
   return await db.collection("employees").findOne({ employeeId: id });
 }
 
+
 /**
  * Update one employee
  * @param {string} id
@@ -54,11 +50,27 @@ async function updateEmployee(id, name, phone) {
  * @returns {Promise<Array>}
  */
 async function getAssignmentsForEmployee(employeeId) {
-  return await db
-    .collection("assignments")
-    .find({ employeeId })
-    .sort({ date: 1, startTime: 1 })
-    .toArray();
+  // Get all assignments for this employee
+  const assignments = await db.collection("assignments").find({ employeeId }).toArray();
+  const shifts = [];
+
+  for (let i = 0; i < assignments.length; i++) {
+    const a = assignments[i];
+
+    // Look up the full shift details from the shifts collection
+    const shift = await db.collection("shifts").findOne({ shiftId: a.shiftId });
+    if (shift) {
+      shifts.push(shift);
+    }
+  }
+
+  // Sort by date and startTime
+  shifts.sort((s1, s2) => {
+    if (s1.date !== s2.date) return s1.date.localeCompare(s2.date);
+    return s1.startTime.localeCompare(s2.startTime);
+  });
+
+  return shifts;
 }
 
 // 🔹 EXPORT everything properly:

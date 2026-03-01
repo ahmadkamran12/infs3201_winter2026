@@ -25,6 +25,21 @@ app.get("/", async (req, res) => {
   res.render("landing", { employees });
 });
 
+app.get("/employee/:id", async (req, res) => {
+  const id = req.params.id;
+  const data = await service.getEmployeeDetails(id);
+
+  if (!data.employee) {
+    res.status(404).send("Employee not found");
+    return;
+  }
+
+  res.render("employeeDetails", {
+    employee: data.employee,
+    shifts: data.shifts
+  });
+});
+
 db.connect().then(() => {
   app.listen(PORT, () =>
     console.log(`Server running at http://localhost:${PORT}`)

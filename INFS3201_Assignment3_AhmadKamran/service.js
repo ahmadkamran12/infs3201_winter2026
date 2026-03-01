@@ -31,7 +31,7 @@ async function getEmployeeDetails(id) {
     return { employee: null, shifts: [] };
   }
 
-  const assignments = await db.getAssignmentsByEmployee(id);
+  const assignments = await db.getAssignmentsForEmployee(id);
 
   // Build shifts array without using array prototype callback methods
   const shifts = [];
