@@ -1,47 +1,70 @@
-const fs = require('fs/promises')
+const { MongoClient: MongoDB } = require('mongodb');
+const fs = require('fs/promises'); // For reading config.json
 
-async function readJSON(filename) {
-    let raw = await fs.readFile(filename, 'utf8')
-    return JSON.parse(raw)
+const URL = 'mongodb://localhost:27017';
+const DB_NAME = 'infs3201_winter2026';
+
+// Create the client once
+const client = new MongoDB(URL);
+let db;
+
+async function getDB() {
+    if (!db) {
+        await client.connect();
+        db = client.db(DB_NAME);
+    }
+    return db;
 }
 
-async function writeJSON(filename, data) {
-    await fs.writeFile(filename, JSON.stringify(data, null, 4))
-}
+/* ===================== EMPLOYEES ===================== */
 
 async function getAllEmployees() {
-    return await readJSON('employees.json')
+    let database = await getDB();
+    return await database.collection('employees').find({}).toArray();
 }
+
+// Added for the Edit Feature in Assignment 3
+async function updateEmployee(empId, name, phone) {
+    let database = await getDB();
+    await database.collection('employees').updateOne(
+        { employeeId: empId },
+        { $set: { name: name, phone: phone } }
+    );
+}
+
+async function getEmployeeById(empId) {
+    let database = await getDB();
+    return await database.collection('employees').findOne({ employeeId: empId });
+}
+
+/* ===================== SHIFTS ===================== */
 
 async function getAllShifts() {
-    return await readJSON('shifts.json')
+    let database = await getDB();
+    return await database.collection('shifts').find({}).toArray();
 }
+
+/* ===================== ASSIGNMENTS ===================== */
 
 async function getAllAssignments() {
-    return await readJSON('assignments.json')
+    let database = await getDB();
+    return await database.collection('assignments').find({}).toArray();
 }
 
-async function saveAssignments(list) {
-    await writeJSON('assignments.json', list)
-}
+/* ===================== CONFIG ===================== */
 
-async function saveEmployees(list) {
-    await writeJSON('employees.json', list)
-}
-
-/**
- * Get system configuration values
- * @returns {{maxDailyHours:number}}
- */
 async function getConfig() {
-    return await readJSON('config.json')
+    // If your instructor wants config in DB, keep your version.
+    // If they want it from the file, use this:
+    const raw = await fs.readFile('config.json', 'utf8');
+    return JSON.parse(raw);
 }
 
 module.exports = {
     getAllEmployees,
+    getEmployeeById,
+    updateEmployee,
     getAllShifts,
     getAllAssignments,
-    saveAssignments,
-    saveEmployees,
     getConfig
-}
+};
