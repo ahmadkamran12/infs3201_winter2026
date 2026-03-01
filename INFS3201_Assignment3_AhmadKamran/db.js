@@ -64,11 +64,29 @@ async function getAssignmentsForEmployee(employeeId) {
     }
   }
 
-  // Sort by date and startTime
-  shifts.sort((s1, s2) => {
-    if (s1.date !== s2.date) return s1.date.localeCompare(s2.date);
-    return s1.startTime.localeCompare(s2.startTime);
-  });
+
+  for (let i = 0; i < shifts.length; i++) {
+    for (let j = 0; j < shifts.length - i - 1; j++) {
+      const s1 = shifts[j];
+      const s2 = shifts[j + 1];
+      
+      let shouldSwap = false;
+      if (s1.date > s2.date) {
+        shouldSwap = true;
+      } else if (s1.date === s2.date) {
+        if (s1.startTime > s2.startTime) {
+          shouldSwap = true;
+        }
+      }
+
+      if (shouldSwap) {
+        const temp = shifts[j];
+        shifts[j] = shifts[j + 1];
+        shifts[j + 1] = temp;
+      }
+    }
+  }
+
 
   return shifts;
 }

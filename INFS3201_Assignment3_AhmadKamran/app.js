@@ -40,6 +40,37 @@ app.get("/employee/:id", async (req, res) => {
   });
 });
 
+app.get("/employee/:id/edit", async (req, res) => {
+  const id = req.params.id;
+  const data = await service.getEmployeeDetails(id);
+
+  if (!data.employee) {
+    res.status(404).send("Employee not found");
+    return;
+  }
+
+  // res.render("editEmployee", data.employee);
+  res.render("editEmployee", { employee: data.employee });
+});
+
+/**
+ * Handle edit form (POST)
+ */
+app.post("/employee/:id/edit", async (req, res) => {
+  const id = req.params.id;
+  const name = req.body.name || "";
+  const phone = req.body.phone || "";
+  const validation = service.validateEmployeeForm(name, phone);
+
+  if (!validation.ok) {
+    res.send(validation.message);
+    return;
+  }
+
+  await db.updateEmployee(id, validation.name, validation.phone);
+  res.redirect("/");
+});
+
 db.connect().then(() => {
   app.listen(PORT, () =>
     console.log(`Server running at http://localhost:${PORT}`)

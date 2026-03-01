@@ -31,25 +31,20 @@ async function getEmployeeDetails(id) {
     return { employee: null, shifts: [] };
   }
 
-  const assignments = await db.getAssignmentsForEmployee(id);
+  const sortedShifts = await db.getAssignmentsForEmployee(id);
 
-  // Build shifts array without using array prototype callback methods
   const shifts = [];
-  for (let i = 0; i < assignments.length; i++) {
-    const a = assignments[i];
+  for (let i = 0; i < sortedShifts.length; i++) {
+    const s = sortedShifts[i];
 
-    // a.date expected as ISO string or 'YYYY-MM-DD' - render as-is
-    const start = a.startTime || "";
+    const start = s.startTime || "";
     let highlight = null;
 
-    // If startTime is before 12:00 (handle HH:MM format)
+    // Highlighting logic (remains the same but uses 's' instead of 'a')
     if (typeof start === "string") {
-      // Normalize to hh:mm
-      // Ensure we have at least 'H:MM' or 'HH:MM'
       const parts = start.split(":");
       if (parts.length >= 2) {
         const hour = parseInt(parts[0], 10);
-        // If hour is number and less than 12 -> highlight
         if (!isNaN(hour) && hour < 12) {
           highlight = "yellow";
         }
@@ -57,12 +52,13 @@ async function getEmployeeDetails(id) {
     }
 
     shifts.push({
-      date: a.date,
+      date: s.date,
       startTime: start,
-      endTime: a.endTime || "",
+      endTime: s.endTime || "",
       highlight: highlight
     });
   }
+
 
   return { employee, shifts };
 }
