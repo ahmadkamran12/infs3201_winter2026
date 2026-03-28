@@ -2,18 +2,21 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Edit {{name}}</title>
+    <title>Edit Employee</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <header>
+        <a href="/">Back to list</a> | <a href="/logout">Logout</a>
+    </header>
     <h1>Edit Employee</h1>
-    <form method="post" action="/employee/{{employee.employeeId}}/edit">
+    <form method="post" action="/employee/{{employee._id}}/edit">
       <label>Name</label><br />
       <input name="name" value="{{employee.name}}" /><br /><br />
       <label>Phone (format: 0123-4567)</label><br />
       <input name="phone" value="{{employee.phone}}" /><br /><br />
       <button type="submit">Save</button>
-      <a href="/employee/{{employee.employeeId}}">Cancel</a>
+      <a href="/employee/{{employee._id}}">Cancel</a>
     </form>
   </body>
 </html>
