@@ -1,0 +1,39 @@
+Assignment 4 Refactor Planning Document
+
+1. Collections Changes:
+- 'employees': Remove the 'employeeId' field. The MongoDB '_id' (ObjectId) will now be used as the primary identifier.
+- 'shifts': Remove the 'shiftId' field. Add a new field called 'employees', which will be an array containing the ObjectIds of the employees assigned to the shift.
+- 'assignments': This collection will be removed completely because the employee data will now be embedded inside the 'shifts' collection.
+- 'users': A new collection will be created to store login information (username and hashed password).
+- 'security_log': A new collection will be created to store access log information (timestamp, username, URL accessed, and HTTP method).
+
+2. Persistence Functions (db.js) Changes:
+- 'getEmployeeById(id)': Modify this function so it searches using '_id' instead of 'employeeId'. The id from the URL must be converted using new ObjectId(id).
+- 'updateEmployee(id, name, phone)': Modify this function to update employees using '_id'.
+- 'getAssignmentsForEmployee(employeeId)': This function will be removed because the assignments collection will no longer exist.
+- A new function 'getShiftsByEmployeeId(employeeId)' will be created. This function will search the 'shifts' collection and return all shifts where the 'employees' array contains the given employee ObjectId.
+- A new function 'verifyUser(username, password)' will be created to check login information in the 'users' collection.
+- A new function 'logAccess(entry)' will be created to insert access information into the 'security_log' collection.
+- A separate transformation program called 'transform_db.js' will be created to safely convert the Assignment 3 database into the new Assignment 4 structure.
+
+3. Business Logic (service.js) Changes:
+- All logic that previously used employeeId or shiftId must be updated to use MongoDB ObjectIds instead.
+- The employee details page must still show the employee shifts correctly using the new embedded structure.
+- The highlighting rule (shifts before 12:00 PM should be highlighted) must continue to work with the new data structure.
+- Authentication logic will be added, including password hashing using SHA-256 and session validation.
+- URL parameters will still be strings, so they must be converted to ObjectId using new ObjectId(id) before querying the database.
+
+4. Embedded Arrays and Update Operations:
+- The 'shifts' collection will contain an array called 'employees' that stores ObjectIds.
+- When assigning an employee to a shift, the application will use the MongoDB '$push' operation.
+- When removing an employee from a shift, the application will use the MongoDB '$pull' operation.
+- This design removes the need for a separate 'assignments' collection and simplifies queries.
+
+5. Risks and Possible Complications:
+- The transformation program must correctly convert old employeeId and shiftId values into MongoDB ObjectIds.
+- Forgetting to convert a string id into ObjectId may cause database queries to fail.
+- Removing the assignments collection may break parts of the application if all functions are not updated correctly.
+- Implementing sessions without using the express-session library may be difficult and requires correct cookie handling.
+- Sessions must expire after 5 minutes and must be extended on every valid request.
+- Authentication and security logging must be implemented using middleware functions.
+- The assignment still does not allow the use of array methods such as map, filter, reduce, find, or forEach, so all loops must use standard for loops.
