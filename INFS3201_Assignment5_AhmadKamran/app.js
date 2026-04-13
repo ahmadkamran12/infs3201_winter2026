@@ -44,6 +44,18 @@ const upload = multer({
   }
 });
 
+// Handle multer errors globally
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    res.send("File upload error: " + err.message);
+    return;
+  } else if (err) {
+    res.send(err.message);
+    return;
+  }
+  next();
+});
+
 app.engine("hbs", exphbs.engine({ extname: ".hbs", defaultLayout: false }));
 app.set("view engine", "hbs");
 app.set("views", __dirname + "/views");
@@ -264,19 +276,20 @@ app.post("/employee/:id/upload", authCheck, upload.single("document"), async (re
     return;
   }
 
-  if (req.file) {
-    const newDoc = {
-      filename: req.file.filename,
-      originalname: req.file.originalname,
-      uploadDate: new Date()
-    };
-
-    await db.addEmployeeDocument(id, newDoc);
-
-    res.redirect("/employee/" + id);
-  } else {
-    res.send("Upload failed");
+  if (!req.file) {
+    res.send("No file uploaded or invalid file type");
+    return;
   }
+
+  const newDoc = {
+    filename: req.file.filename,
+    originalname: req.file.originalname,
+    uploadDate: new Date()
+  };
+
+  await db.addEmployeeDocument(id, newDoc);
+
+  res.redirect("/employee/" + id);
 });
 
 /**
