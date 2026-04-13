@@ -28,15 +28,67 @@
     </style>
   </head>
   <body>
+
     <header>
-        <a href="/">Back to list</a> | <a href="/logout">Logout</a>
+      <a href="/">Back to list</a> | 
+      <a href="/logout">Logout</a>
     </header>
+
     <h1>Employee Details</h1>
+
     <p><strong>Name:</strong> {{employee.name}}</p>
     <p><strong>Phone:</strong> {{employee.phone}}</p>
-    <p><a href="/employee/{{employee._id}}/edit">Edit Details</a></p>
+
+    <p>
+      <a href="/employee/{{employee._id}}/edit">Edit Details</a>
+    </p>
+
+    <!-- ========================= -->
+    <!-- 📄 DOCUMENTS SECTION -->
+    <!-- ========================= -->
+
+    <h2>Documents</h2>
+
+    <!-- Upload Form -->
+    <form action="/employee/{{employee._id}}/upload" method="POST" enctype="multipart/form-data">
+      <input type="file" name="document" required />
+      <button type="submit">Upload PDF</button>
+    </form>
+
+    <p>Max 5 PDF files (2MB each)</p>
+
+    <!-- Document List -->
+    {{#if employee.documents}}
+      <table>
+        <thead>
+          <tr>
+            <th>File Name</th>
+            <th>Upload Date</th>
+            <th>Download</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each employee.documents}}
+            <tr>
+              <td>{{this.originalname}}</td>
+              <td>{{this.uploadDate}}</td>
+              <td>
+                <a href="/document/{{this.filename}}">Download</a>
+              </td>
+            </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    {{else}}
+      <p>No documents uploaded</p>
+    {{/if}}
+
+    <!-- ========================= -->
+    <!-- 📅 SHIFTS SECTION -->
+    <!-- ========================= -->
 
     <h2>Shifts</h2>
+
     <table>
       <thead>
         <tr>
@@ -61,5 +113,6 @@
         {{/if}}
       </tbody>
     </table>
+
   </body>
 </html>

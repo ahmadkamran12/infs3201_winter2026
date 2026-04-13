@@ -134,7 +134,7 @@ app.post("/login", async (req, res) => {
     emailSystem.send2FACode(username, code);
 
     // 👉 Go to 2FA page
-    res.render("2fa", { username });
+    res.redirect(`/2fa?username=${username}`);
 
   } else {
 
@@ -165,7 +165,8 @@ app.post("/login", async (req, res) => {
  * 2FA PAGE
  */
 app.get("/2fa", (req, res) => {
-  res.render("2fa");
+  const username = req.query.username;
+  res.render("2fa", { username });
 });
 
 /**
