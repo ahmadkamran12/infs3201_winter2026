@@ -13,6 +13,7 @@
     "body-parser": "^1.20.2",
     "express": "^4.19.2",
     "express-handlebars": "^7.1.2",
-    "mongodb": "^6.3.0"
+    "mongodb": "^6.3.0",
+    "multer": "^2.1.1"
   }
 }

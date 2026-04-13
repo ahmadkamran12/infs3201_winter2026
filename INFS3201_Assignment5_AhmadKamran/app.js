@@ -247,7 +247,7 @@ app.get("/employee/:id", async (req, res) => {
 /**
  * FILE UPLOAD
  */
-app.post("/employee/:id/upload", upload.single("document"), async (req, res) => {
+app.post("/employee/:id/upload", authCheck, upload.single("document"), async (req, res) => {
   const id = req.params.id;
 
   const employee = await db.getEmployeeById(id);
@@ -282,7 +282,7 @@ app.post("/employee/:id/upload", upload.single("document"), async (req, res) => 
 /**
  * PROTECTED DOCUMENT ACCESS
  */
-app.get("/document/:filename", authCheck, (req, res) => {
+app.get("/document/:filename", (req, res) => {
   const filePath = path.join(__dirname, "uploads", req.params.filename);
 
   if (fs.existsSync(filePath)) {

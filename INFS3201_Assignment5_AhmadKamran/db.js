@@ -119,6 +119,19 @@ async function verifyUser(username, hashedPassword) {
   return await db.collection("users").findOne({ username, password: hashedPassword });
 }
 
+
+async function addEmployeeDocument(id, doc) {
+  try {
+    await db.collection("employees").updateOne(
+      { _id: new ObjectId(id) },
+      { $push: { documents: doc } }
+    );
+  } catch (err) {
+    console.error("Error adding document:", err);
+  }
+}
+
+
 /**
  * Log access to security_log collection
  * @param {Object} entry
@@ -135,6 +148,7 @@ incrementLoginAttempts,
   getEmployeeById,
   updateEmployee,
   getAssignmentsForEmployee,
+  addEmployeeDocument,
   verifyUser,
   logAccess
 };

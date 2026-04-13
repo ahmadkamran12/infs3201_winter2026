@@ -61,5 +61,28 @@
         {{/if}}
       </tbody>
     </table>
+
+    <h2>Upload Document</h2>
+
+<form action="/employee/{{employee._id}}/upload" method="POST" enctype="multipart/form-data">
+  <input type="file" name="document" required>
+  <button type="submit">Upload</button>
+</form>
+
+<h3>Documents</h3>
+
+<ul>
+  {{#if employee.documents}}
+    {{#each employee.documents}}
+      <li>
+        <a href="/document/{{this.filename}}">
+          {{this.originalname}}
+        </a>
+      </li>
+    {{/each}}
+  {{else}}
+    <li>No documents uploaded</li>
+  {{/if}}
+</ul>
   </body>
 </html>
